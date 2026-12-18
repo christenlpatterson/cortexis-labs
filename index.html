@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cortexis Labs — Enterprise Corpus &amp; Product Design Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='52 50 207 207' role='img' aria-label='Cortexis Labs mark'%3E %3Cg%3E %3Cpolygon points='151.8%2C137.8 88.9%2C84.8 73.1%2C101.2 128.2%2C162.2' fill='%2382878d'/%3E %3Cpolygon points='125.8%2C140.6 88.8%2C205.3 109.2%2C218.7 154.2%2C159.4' fill='%2382878d'/%3E %3Cpolygon points='144.9%2C166.3 229.8%2C136.5 222.2%2C111.5 135.1%2C133.7' fill='%2382878d'/%3E %3C/g%3E %3Ccircle cx='140' cy='150' r='45' fill='%23fff'/%3E%3Ccircle cx='140' cy='150' r='39' fill='%2339ff14'/%3E %3Ccircle cx='81' cy='93' r='27' fill='%2382878d'/%3E %3Ccircle cx='99' cy='212' r='29' fill='%2382878d'/%3E %3Ccircle cx='226' cy='124' r='31' fill='%2382878d'/%3E %3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f6f6f3;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #dcdcd6;
+      --accent: #0f4c5c;
+      --dark-bg: #0b1120;
+      --dark-ink: #f8fafc;
+      --dark-muted: #94a3b8;
+      --mint: #5eead4;
+      --orange: #e0662e;
+      --rust: #39ff14;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+    .mono {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 246, 243, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 68px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand-mark { width: 44px; height: 44px; flex: none; }
+    .brand-text { font-family: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif; display: flex; flex-direction: column; line-height: 1; }
+    .brand-name { color: #82878d; font-size: 1.36rem; font-weight: 500; letter-spacing: -0.01em; }
+    .brand-labs { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.42em; color: var(--rust); margin-top: 4px; }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta {
+      color: var(--ink) !important;
+      font-weight: 600;
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 2px;
+    }
+
+    .hero {
+      padding: 88px 0 96px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      margin-bottom: 44px;
+    }
+    .hero-counter {
+      color: var(--accent);
+      cursor: pointer;
+      user-select: none;
+    }
+    .wordline-wrap {
+      min-height: clamp(64px, 11vw, 116px);
+      display: flex;
+      align-items: baseline;
+      margin-bottom: 18px;
+    }
+    .wordline {
+      display: inline-flex;
+      align-items: baseline;
+      font-size: clamp(2.4rem, 7.2vw, 5.4rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      white-space: pre;
+      user-select: none;
+    }
+    .slot {
+      display: inline-flex;
+      justify-content: center;
+      overflow: hidden;
+      width: 0px;
+      opacity: 0;
+      transition: width 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.52s ease, color 0.45s ease;
+    }
+    .slot.open { opacity: 1; }
+    .slot.accent { color: var(--accent); }
+    .slot .glyph { display: inline-block; }
+    .wordline { cursor: pointer; }
+    .wordline.no-motion .slot { transition: none; }
+    .hero-counter:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 4px; }
+
+    .hero-subline {
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      color: var(--accent);
+      font-weight: 500;
+      min-height: 1.8em;
+      margin-bottom: 44px;
+      transition: opacity 0.35s ease;
+    }
+    .hero-subline.swap { opacity: 0; }
+
+    .hero-bottom {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 48px;
+      align-items: end;
+      padding-top: 32px;
+      border-top: 1px solid var(--line);
+    }
+    .hero-thesis { font-size: 1.05rem; color: var(--muted); max-width: 560px; }
+    .hero-thesis strong { color: var(--ink); font-weight: 600; }
+    .hero-actions { display: flex; justify-content: flex-end; gap: 16px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 22px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover { background: var(--accent); }
+    .btn-ghost { border: 1px solid var(--line); color: var(--ink); }
+    .btn-ghost:hover { border-color: var(--ink); }
+
+    section { padding: 92px 0; }
+    .section-grid {
+      display: grid;
+      grid-template-columns: 0.34fr 0.66fr;
+      gap: 48px;
+      align-items: start;
+    }
+    .section-label { position: sticky; top: 96px; }
+    .section-label .mono { color: var(--accent); display: block; margin-bottom: 10px; }
+    .section-label h2 {
+      font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    .section-label p { font-size: 0.94rem; color: var(--muted); }
+
+    .spec-list { border-top: 1px solid var(--line); }
+    .spec-row {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 20px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .spec-num { color: var(--accent); padding-top: 4px; }
+    .spec-row h3 { font-size: 1.18rem; margin-bottom: 6px; }
+    .spec-row p { font-size: 0.94rem; color: var(--muted); margin-bottom: 10px; }
+    .spec-row p:last-child { margin-bottom: 0; }
+    .spec-proof { font-size: 0.82rem; color: var(--ink); opacity: 0.82; }
+
+    .engage { padding: 56px 0; border-bottom: 1px solid var(--line); }
+    .engage-label { color: var(--accent); display: block; margin-bottom: 20px; }
+    .engage-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+    .engage-item { padding: 24px 24px 4px 0; }
+    .engage-item + .engage-item { padding-left: 24px; border-left: 1px solid var(--line); }
+    .engage-item h3 { font-size: 1.12rem; letter-spacing: -0.01em; margin-bottom: 4px; }
+    .engage-item p { font-size: 0.92rem; color: var(--muted); }
+
+    .dark-band { background: var(--dark-bg); color: var(--dark-ink); }
+    .dark-band .section-label .mono { color: var(--mint); }
+    .dark-band .section-label p { color: var(--dark-muted); }
+    .lab-rows { border-top: 1px solid rgba(255, 255, 255, 0.14); }
+    .lab-row {
+      padding: 32px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+    }
+    .lab-row .mono { color: var(--mint); display: block; margin-bottom: 6px; }
+    .lab-row h3 { font-size: 1.3rem; margin-bottom: 6px; }
+    .lab-row p { font-size: 0.93rem; color: var(--dark-muted); max-width: 520px; }
+    .lab-links { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .lab-link { color: var(--mint); text-decoration: none; font-size: 0.86rem; font-weight: 600; }
+
+    .inline-link {
+      display: inline-block;
+      margin-top: 20px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .contact-band { border-top: 1px solid var(--line); }
+    .contact-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    footer { padding: 28px 0; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--muted); }
+    .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 860px) {
+      .hero-bottom, .section-grid, .lab-row, .engage-grid { grid-template-columns: 1fr; }
+      .engage-item, .engage-item + .engage-item { padding: 18px 0; border-left: 0; border-bottom: 1px solid var(--line); }
+      .hero-actions { justify-content: flex-start; }
+      .lab-links { align-items: flex-start; }
+      .section-label { position: static; }
+      .nav-links a:not(.nav-cta) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand" aria-label="Cortexis Labs home">
+        <svg class="brand-mark" viewBox="32 22 261 261" aria-hidden="true">
+<g>
+<polygon points="136.8,136.8 72.8,161.1 75.2,170.9 143.2,163.2" fill="#b9bdc2"/>
+<polygon points="132.9,161.7 226.4,208.3 231.6,199.7 147.1,138.3" fill="#b9bdc2"/>
+<polygon points="151.8,157.4 182.2,91.6 173.8,86.4 128.2,142.6" fill="#b9bdc2"/>
+<polygon points="150.1,139.6 60.4,63.5 51.6,72.5 129.9,160.4" fill="#82878d"/>
+<polygon points="127.5,141.7 78.7,228.9 91.3,237.1 152.5,158.3" fill="#82878d"/>
+<polygon points="144.4,164.8 263.5,122.3 258.5,105.7 135.6,135.2" fill="#82878d"/>
+</g>
+<circle cx="74" cy="166" r="13" fill="#b9bdc2"/>
+<circle cx="229" cy="204" r="14" fill="#b9bdc2"/>
+<circle cx="178" cy="89" r="16" fill="#b9bdc2"/>
+<circle cx="56" cy="68" r="21" fill="#82878d"/>
+<circle cx="140" cy="150" r="45" fill="#fff"/><circle cx="140" cy="150" r="39" fill="#39ff14"/>
+<circle cx="85" cy="233" r="25" fill="#82878d"/>
+<circle cx="261" cy="114" r="29" fill="#82878d"/>
+</svg>
+        <span class="brand-text">
+          <span class="brand-name">Cortexis</span>
+          <span class="brand-labs">LABS</span>
+        </span>
+      </a>
+      <nav class="nav-links">
+        <a href="#corpus">Enterprise Corpus</a>
+        <a href="#lab">Product Design Lab</a>
+        <a href="principal.html">Principal</a>
+        <a href="#contact" class="nav-cta">Inquire</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-meta mono">
+          <span>Applied Intelligence &middot; Strategic Advisory &middot; Product Design Lab</span>
+          <span class="hero-counter" id="heroCounter" title="Click to advance">Anchor &middot; 01 / 08</span>
+        </div>
+        <div class="wordline-wrap">
+          <div class="wordline" id="wordline" aria-label="Cortexis Labs"></div>
+        </div>
+        <div class="hero-subline" id="heroSubline">Applied Intelligence &middot; Strategic Advisory &middot; Product Design Lab</div>
+        <div class="hero-bottom">
+          <p class="hero-thesis">
+            We build your <strong>Enterprise Corpus</strong>&mdash;capturing institutional knowledge in a human- and machine-legible way to turn probabilistic AI inputs into deterministic, trusted outcomes.
+          </p>
+          <div class="hero-actions">
+            <a href="#corpus" class="btn btn-primary">Explore Capabilities</a>
+            <a href="#lab" class="btn btn-ghost">Product Design Lab</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="engage" class="engage">
+      <div class="container">
+        <span class="mono engage-label">How we engage</span>
+        <div class="engage-grid">
+          <div class="engage-item">
+            <h3>Interim Product Manager / CPO</h3>
+            <p>Early-Stage Startups</p>
+          </div>
+          <div class="engage-item">
+            <h3>Fractional Chief of Staff</h3>
+            <p>Growth-Stage Companies</p>
+          </div>
+          <div class="engage-item">
+            <h3>AI Solutions Architect</h3>
+            <p>Enterprise Transformation</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="corpus">
+      <div class="container section-grid">
+        <div class="section-label">
+          <span class="mono">Enterprise Corpus</span>
+          <h2>One governed layer for humans and machines.</h2>
+          <p>Embedding as Interim Product Manager / CPO, Fractional Chief of Staff, or AI Solutions Architect to move agentic systems from slide decks to production.</p>
+        </div>
+        <div class="spec-list">
+          <div class="spec-row">
+            <span class="mono spec-num">01</span>
+            <div>
+              <h3>Data, Metadata &amp; Semantic Layer</h3>
+              <p>Unify fragmented sources, business definitions, lineage, and domain knowledge graphs so every team and model speaks the same language.</p>
+              <div class="spec-proof">Proof: Cross-Border Payments domain knowledge graph &amp; MCP-enabled Context Scout at Visa.</div>
+            </div>
+          </div>
+          <div class="spec-row">
+            <span class="mono spec-num">02</span>
+            <div>
+              <h3>Governed Context</h3>
+              <p>Package policy, relationships, and Data Steward review gates into a reusable, auditable context layer that keeps humans in authority over durable truth.</p>
+              <div class="spec-proof">Proof: Human-in-the-loop curation workflows that more than doubled answer accuracy.</div>
+            </div>
+          </div>
+          <div class="spec-row">
+            <span class="mono spec-num">03</span>
+            <div>
+              <h3>Decision Engine Design</h3>
+              <p>Pair rules, policy models, and risk-tiered scoring with LLM orchestration&mdash;defining when agents act autonomously and when humans approve.</p>
+              <div class="spec-proof">Proof: LangGraph/GraphRAG analytics agents &amp; first PM for an SDR-agent solution.</div>
+            </div>
+          </div>
+          <div class="spec-row">
+            <span class="mono spec-num">04</span>
+            <div>
+              <h3>Deterministic, Trusted Outcomes</h3>
+              <p>Wrap probabilistic model inputs inside guardrails, API-enforced authorization, and evaluation harnesses for reliable, repeatable business execution.</p>
+              <div class="spec-proof">Proof: IndyKite identity graph (0&rarr;1 to PACCAR production); AI runtime security advisory.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lab" class="dark-band">
+      <div class="container section-grid">
+        <div class="section-label">
+          <span class="mono">Product Design Lab</span>
+          <h2>Three agent archetypes. One context philosophy.</h2>
+          <p>Live software designed, architected, and maintained across enterprise, education, and personal domains.</p>
+        </div>
+        <div class="lab-rows">
+          <article class="lab-row">
+            <div>
+              <span class="mono">01 &middot; Enterprise</span>
+              <h3>Co-Worker Agents</h3>
+              <p>Institutional truth, governance, and workflows&mdash;analytics agents, Context Scout, SDR agents, and runtime-governed business process automation.</p>
+            </div>
+            <div class="lab-links">
+              <a href="mailto:hello@cortexislabs.com?subject=Design%20Portfolio%20Access" class="lab-link">Request Portfolio Access &rarr;</a>
+            </div>
+          </article>
+          <article class="lab-row">
+            <div>
+              <span class="mono">02 &middot; Education</span>
+              <h3>Tutoring Agents</h3>
+              <p>Curriculum, mastery logic, and interactive learning&mdash;from structured AI SAT prep to hands-on authentication protocol simulators.</p>
+            </div>
+            <div class="lab-links">
+              <a href="https://tutoring-agent.com" target="_blank" rel="noopener" class="lab-link">tutoring-agent.com &rarr;</a>
+              <a href="https://oidc-flight-lab.christen-pat-9963.chatgpt.site/" target="_blank" rel="noopener" class="lab-link">OIDC Flight Lab &rarr;</a>
+            </div>
+          </article>
+          <article class="lab-row">
+            <div>
+              <span class="mono">03 &middot; Personal / Consumer</span>
+              <h3>Personal Agents</h3>
+              <p>Individual memory, preferences, and family stories captured in an enduring, human-legible digital format.</p>
+            </div>
+            <div class="lab-links">
+              <a href="https://christenlpatterson.github.io/LiveOn-Memories/" target="_blank" rel="noopener" class="lab-link">LiveOn Memories &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="principles">
+      <div class="container section-grid">
+        <div class="section-label">
+          <span class="mono">Principles</span>
+          <h2>High integrity.<br />Low hype.</h2>
+          <p>Cortexis Labs sits at the intersection of executive product leadership, enterprise AI architecture, and human-centered design.</p>
+          <a href="principal.html" class="inline-link">Meet the Principal &rarr;</a>
+        </div>
+        <div class="spec-list">
+          <div class="spec-row">
+            <span class="mono spec-num">01</span>
+            <div>
+              <h3>Candor</h3>
+              <p>Tell the truth about what probabilistic AI can and cannot reliably do before committing budget or headcount.</p>
+            </div>
+          </div>
+          <div class="spec-row">
+            <span class="mono spec-num">02</span>
+            <div>
+              <h3>Rigor</h3>
+              <p>Ground every recommendation in governed data, explicit definitions, and evaluation evidence rather than demos and anecdotes.</p>
+            </div>
+          </div>
+          <div class="spec-row">
+            <span class="mono spec-num">03</span>
+            <div>
+              <h3>Human Authority</h3>
+              <p>Design systems where people stay accountable for durable truth, and agents earn autonomy one risk tier at a time.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact-band">
+      <div class="container contact-inner">
+        <div class="section-label" style="position: static;">
+          <span class="mono">Inquire</span>
+          <h2>Start with the context.</h2>
+          <p>Advisory engagements, embedded leadership, and Product Design Lab collaborations.</p>
+        </div>
+        <a href="mailto:hello@cortexislabs.com" class="btn btn-primary">hello@cortexislabs.com</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>&copy; <span id="year">2026</span> Cortexis Labs</span>
+      <span class="mono">Applied Intelligence &middot; Strategic Advisory &middot; Product Design Lab</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // DOM order of every letter slot. Each beat's open letters appear in this order,
+      // so words morph by opening and closing slots in place.
+      const slots = [
+        ["C","C"],["O","O"],["R","R"],["P","P"],["N1","N"],["T1","T"],["E1","E"],["X","X"],
+        ["T2","T"],["I","I"],["U","U"],["S1","S"],["SP"," "],["T3","T"],["E2","E"],["X2","X"],
+        ["L","L"],["A","A"],["B","B"],["S2","S"]
+      ];
+
+      const beats = [
+        {
+          phase: "Anchor", label: "CORTEXIS", sub: "Back to the core.", ms: 2200,
+          open: ["C","O","R","T1","E1","X","I","S1"],
+          accent: ["C","O","R","T1","E1","X","I","S1"]
+        },
+        {
+          phase: "Core", label: "CORTEX", sub: "Where meaning takes shape.", ms: 2000,
+          open: ["C","O","R","T1","E1","X"],
+          accent: ["C","O","R","T1","E1","X"]
+        },
+        {
+          phase: "Root", label: "TEX", sub: "The context mesh holding it together.", ms: 2100,
+          open: ["T1","E1","X"],
+          accent: ["T1","E1","X"]
+        },
+        {
+          phase: "Weave", label: "CONTEXT", sub: "Woven from the Latin texere.", ms: 2400,
+          open: ["C","O","N1","T1","E1","X","T2"],
+          accent: ["T1","E1","X"]
+        },
+        {
+          phase: "Structure", label: "NEXUS", sub: "Of data, metadata, and institutional truth.", ms: 2400,
+          open: ["N1","E1","X","U","S1"],
+          accent: ["E1","X"]
+        },
+        {
+          phase: "Corpus", label: "CORPUS", sub: "Human- and machine-legible.", ms: 2300,
+          open: ["C","O","R","P","U","S1"],
+          accent: ["C","O","R"]
+        },
+        {
+          phase: "Stack", label: "CORE TEX", sub: "Technology core to the AI tech stack.", ms: 2500,
+          open: ["C","O","R","E1","SP","T3","E2","X2"],
+          accent: ["T3","E2","X2"]
+        },
+        {
+          phase: "Brand", label: "CORTEXIS LABS", sub: "Applied Intelligence \u00b7 Strategic Advisory \u00b7 Product Design Lab", ms: 3400,
+          open: ["C","O","R","T1","E1","X","I","S1","SP","L","A","B","S2"],
+          accent: ["C","O","R","T1","E1","X","I","S1","L","A","B","S2"]
+        }
+      ];
+
+      const wordline = document.getElementById("wordline");
+      const subline = document.getElementById("heroSubline");
+      const counter = document.getElementById("heroCounter");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const pad = (n) => String(n).padStart(2, "0");
+
+      // Build the slots.
+      const els = {};
+      slots.forEach(([id, ch]) => {
+        const slot = document.createElement("span");
+        slot.className = "slot";
+        slot.setAttribute("aria-hidden", "true");
+        const inner = document.createElement("span");
+        inner.className = "glyph";
+        inner.textContent = ch;
+        slot.appendChild(inner);
+        wordline.appendChild(slot);
+        els[id] = { slot, inner };
+      });
+
+      let index = 0;
+      let timer = null;
+      let subTimer = null;
+
+      function layout(beat) {
+        const open = new Set(beat.open);
+        const accent = new Set(beat.accent);
+        Object.entries(els).forEach(([id, { slot, inner }]) => {
+          const isOpen = open.has(id);
+          slot.classList.toggle("open", isOpen);
+          slot.classList.toggle("accent", isOpen && accent.has(id));
+          slot.style.width = isOpen ? inner.offsetWidth + "px" : "0px";
+        });
+      }
+
+      function render(i, instant) {
+        const beat = beats[i];
+        layout(beat);
+        wordline.setAttribute("aria-label", beat.label);
+        counter.textContent = beat.phase + " \u00b7 " + pad(i + 1) + " / " + pad(beats.length);
+
+        clearTimeout(subTimer);
+        if (instant) {
+          subline.textContent = beat.sub;
+          subline.classList.remove("swap");
+        } else {
+          subline.classList.add("swap");
+          subTimer = setTimeout(() => {
+            subline.textContent = beat.sub;
+            subline.classList.remove("swap");
+          }, 350);
+        }
+      }
+
+      function schedule() {
+        clearTimeout(timer);
+        if (reduceMotion || document.hidden) return;
+        timer = setTimeout(() => go(index + 1), beats[index].ms);
+      }
+
+      function go(i, instant) {
+        index = (i + beats.length) % beats.length;
+        render(index, instant);
+        schedule();
+      }
+
+      function advance() { go(index + 1); }
+      counter.addEventListener("click", advance);
+      wordline.addEventListener("click", advance);
+      counter.setAttribute("role", "button");
+      counter.setAttribute("tabindex", "0");
+      counter.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); advance(); }
+      });
+
+      // Pause while the tab is hidden, resume when visible.
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) clearTimeout(timer); else schedule();
+      });
+
+      // Re-measure letter widths when the font size changes.
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => layout(beats[index]), 120);
+      });
+
+      // Start: with reduced motion, show the brand and wait for clicks.
+      const start = reduceMotion ? beats.length - 1 : 0;
+      if (reduceMotion) wordline.classList.add("no-motion");
+      const begin = () => go(start, true);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(begin); else begin();
+
+      document.getElementById("year").textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>
