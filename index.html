@@ -92,11 +92,6 @@
       color: var(--muted);
       margin-bottom: 44px;
     }
-    .hero-counter {
-      color: var(--accent);
-      cursor: pointer;
-      user-select: none;
-    }
     .wordline-wrap {
       min-height: clamp(64px, 11vw, 116px);
       display: flex;
@@ -126,7 +121,7 @@
     .slot .glyph { display: inline-block; }
     .wordline { cursor: pointer; }
     .wordline.no-motion .slot { transition: none; }
-    .hero-counter:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 4px; }
+    .wordline:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 4px; }
 
     .hero-subline {
       font-size: clamp(1.05rem, 2vw, 1.35rem);
@@ -290,7 +285,6 @@
       <div class="container">
         <div class="hero-meta mono">
           <span>Applied Intelligence &middot; Strategic Advisory &middot; Product Design Lab</span>
-          <span class="hero-counter" id="heroCounter" title="Click to advance">Anchor &middot; 01 / 08</span>
         </div>
         <div class="wordline-wrap">
           <div class="wordline" id="wordline" aria-label="Cortexis Labs"></div>
@@ -523,9 +517,7 @@
 
       const wordline = document.getElementById("wordline");
       const subline = document.getElementById("heroSubline");
-      const counter = document.getElementById("heroCounter");
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const pad = (n) => String(n).padStart(2, "0");
 
       // Build the slots.
       const els = {};
@@ -560,7 +552,6 @@
         const beat = beats[i];
         layout(beat);
         wordline.setAttribute("aria-label", beat.label);
-        counter.textContent = beat.phase + " \u00b7 " + pad(i + 1) + " / " + pad(beats.length);
 
         clearTimeout(subTimer);
         if (instant) {
@@ -588,11 +579,10 @@
       }
 
       function advance() { go(index + 1); }
-      counter.addEventListener("click", advance);
       wordline.addEventListener("click", advance);
-      counter.setAttribute("role", "button");
-      counter.setAttribute("tabindex", "0");
-      counter.addEventListener("keydown", (e) => {
+      wordline.setAttribute("role", "button");
+      wordline.setAttribute("tabindex", "0");
+      wordline.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); advance(); }
       });
 
